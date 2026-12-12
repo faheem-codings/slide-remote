@@ -1,0 +1,32 @@
+/* Slide Remote – shared styles */
+:root {
+  --stage: #0d141b;
+  --panel: #17212b;
+  --panel-2: #1e2b37;
+  --line: #2a3744;
+  --text: #e8eef4;
+  --muted: #8a9bab;
+  --signal: #3dd6c6;
+  --signal-ink: #06211e;
+  --ink: #ff5a4e;
+  --font: ui-rounded, "SF Pro Rounded", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; background: var(--stage); color: var(--text); font-family: var(--font); }
+.hidden { display: none !important; }
+.muted { color: var(--muted); }
+button { font: inherit; }
+:focus-visible { outline: 3px solid var(--signal); outline-offset: 2px; }
+
+.btn {
+  background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
+  padding: .5rem .85rem; font-weight: 600; font-size: .88rem; cursor: pointer; color: var(--text);
+  transition: border-color .15s, transform .1s;
+}
+.btn:hover { border-color: var(--signal); }
+.btn:active { transform: scale(.97); }
+.btn.on, .btn.primary { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
+.btn.primary { font-weight: 800; }
+a.btn { text-decoration: none; display: inline-flex; align-items: center; justify-content: center; }
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

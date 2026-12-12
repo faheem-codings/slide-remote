@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d141b">
+<title>Slide Remote</title>
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  body { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center;
+         padding: max(24px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom)); }
+  main { width: 100%; max-width: 880px; margin: 0 auto; }
+  h1 { font-size: clamp(2.6rem, 8vw, 4.6rem); line-height: .98; letter-spacing: -.03em; margin: 0 0 .9rem; font-weight: 800; }
+  .lead { font-size: 1.15rem; line-height: 1.5; max-width: 34em; margin: 0 0 2.2rem; color: var(--muted); }
+  .choices { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 640px) { .choices { grid-template-columns: 1fr; } }
+  .choice { position: relative; display: block; text-decoration: none; color: inherit; background: var(--panel);
+            border: 1px solid var(--line); border-radius: 22px; padding: 26px 24px 24px; transition: border-color .15s, transform .15s; }
+  .choice:hover { border-color: var(--signal); transform: translateY(-2px); }
+  .choice h2 { margin: 18px 0 6px; font-size: 1.55rem; letter-spacing: -.01em; }
+  .choice p { margin: 0; color: var(--muted); line-height: 1.45; }
+  .choice svg { width: 64px; height: 48px; stroke: var(--signal); fill: none; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+  .tag { position: absolute; top: 18px; right: 18px; font-size: .78rem; font-weight: 700; padding: 4px 10px; border-radius: 99px;
+         background: var(--signal); color: var(--signal-ink); display: none; }
+  .choice.suggested { border-color: var(--signal); background: var(--panel-2); }
+  .choice.suggested .tag { display: block; }
+  ol { margin: 2.4rem 0 0; padding: 0; list-style: none; display: grid; gap: 10px; color: var(--muted); counter-reset: s; }
+  ol li { counter-increment: s; display: flex; gap: 12px; align-items: baseline; line-height: 1.4; }
+  ol li::before { content: counter(s); flex: none; width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--line);
+                  display: grid; place-items: center; font-size: .8rem; font-weight: 700; color: var(--text); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Slide Remote</h1>
+  <p class="lead">Present from your laptop and run the slides from your phone. Pair by scanning a QR code, from any network.</p>
+
+  <div class="choices">
+    <a class="choice" id="laptop" href="/laptop.html">
+      <span class="tag">Recommended for this device</span>
+      <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="10" y="6" width="44" height="28" rx="3"/><path d="M4 42h56l-5-8H9z"/></svg>
+      <h2>I'm on the laptop</h2>
+      <p>Open your PDF slides and show a QR code for your phone to scan.</p>
+    </a>
+    <a class="choice" id="phone" href="/remote.html">
+      <span class="tag">Recommended for this device</span>
+      <svg viewBox="0 0 64 48" aria-hidden="true"><rect x="22" y="2" width="20" height="44" rx="4"/><path d="M29 38h6"/></svg>
+      <h2>I'm on the phone</h2>
+      <p>Scan the laptop's QR code, then use your phone to change slides, point and draw.</p>
+    </a>
+  </div>
+
+  <ol>
+    <li>On the laptop, choose “I'm on the laptop” and drop in your slides as a PDF.</li>
+    <li>On the phone, choose “I'm on the phone” and scan the QR code on the laptop screen.</li>
+    <li>Present. The phone now controls the laptop.</li>
+  </ol>
+</main>
+<script>
+  const mobile = matchMedia('(pointer: coarse)').matches && Math.min(screen.width, screen.height) < 820;
+  document.getElementById(mobile ? 'phone' : 'laptop').classList.add('suggested');
+</script>
+</body>
+</html>

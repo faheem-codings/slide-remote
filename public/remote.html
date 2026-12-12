@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#0d141b">
+<title>Slide Remote – Phone</title>
+<link rel="stylesheet" href="/css/app.css">
+<style>
+  html, body { overscroll-behavior: none; }
+  body { padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom); min-height: 100dvh; }
+  .wrap { max-width: 440px; margin: 0 auto; }
+  h1 { font-size: 2rem; letter-spacing: -.02em; margin: 0 0 .5rem; line-height: 1.05; }
+  .btn { border-radius: 14px; min-height: 48px; padding: 0 14px; font-size: 1rem; }
+
+  /* scanner */
+  #scan { padding-top: 28px; }
+  .viewfinder { position: relative; aspect-ratio: 1; border-radius: 22px; overflow: hidden; background: #0a1015; border: 1px solid var(--line); margin: 20px 0 16px; }
+  .viewfinder video { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .viewfinder .frame { position: absolute; inset: 18%; border: 3px solid var(--signal); border-radius: 18px; box-shadow: 0 0 0 999px rgba(13,20,27,.45); pointer-events: none; }
+  .viewfinder .off { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: var(--muted); }
+  #scanMsg { min-height: 1.4em; margin: 12px 0 0; line-height: 1.4; }
+  #scanMsg.err, #joinErr { color: var(--ink); }
+  .back { display: inline-block; margin-top: 18px; color: var(--muted); }
+
+  /* controller */
+  #ctl { padding: 12px 0 0; }
+  header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .conn { display: flex; align-items: center; gap: 8px; font-size: .9rem; color: var(--muted); min-width: 0; }
+  .conn span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--muted); display: inline-block; flex: none; }
+  .dot.live { background: var(--signal); box-shadow: 0 0 8px var(--signal); }
+  .timerbox { display: flex; align-items: center; gap: 8px; }
+  #timer { font-size: 1.5rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  #timerBtn { min-height: 36px; padding: 0 10px; font-size: .85rem; }
+  .count { display: flex; align-items: baseline; justify-content: center; gap: 8px; margin-bottom: 12px; font-variant-numeric: tabular-nums; }
+  #cur { font-size: 3.75rem; font-weight: 800; line-height: 1; }
+  #tot { font-size: 1.25rem; color: var(--muted); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 12px; }
+  .nav { min-height: 92px; font-size: 1.5rem; font-weight: 800; }
+  .next { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
+  label.small { font-size: .88rem; color: var(--muted); }
+  textarea { width: 100%; margin: 4px 0 12px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; color: var(--text); padding: 12px; font: inherit; line-height: 1.4; resize: none; }
+  .seg { display: flex; gap: 8px; margin-bottom: 8px; }
+  .seg button { flex: 1; }
+  #pad { position: relative; width: 100%; background: #0a1015; border: 1px solid var(--line); border-radius: 14px; touch-action: none; overflow: hidden; aspect-ratio: 16/9; }
+  #hint { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: .88rem; pointer-events: none; text-align: center; padding: 12px; }
+  .swatches { display: flex; justify-content: space-between; margin: 12px 0; }
+  .swatch { width: 34px; height: 34px; border-radius: 50%; border: 3px solid transparent; padding: 0; }
+  .swatch.on { border-color: #fff; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .tools { margin-top: 12px; }
+  .foot { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0 24px; }
+</style>
+</head>
+<body>
+
+<!-- SCAN -->
+<section id="scan" class="wrap hidden">
+  <h1>Scan the QR code on your laptop</h1>
+  <p class="muted" style="margin:0;line-height:1.45">Open Slide Remote on the laptop and load your slides. Then point this camera at the QR code.</p>
+  <div class="viewfinder">
+    <video id="video" playsinline muted></video>
+    <div class="frame" id="frame" hidden></div>
+    <div class="off" id="camOff">The camera is off.</div>
+  </div>
+  <button id="scanBtn" class="btn next" style="width:100%;min-height:58px;font-size:1.1rem">Start camera</button>
+  <p id="scanMsg" class="muted"></p>
+  <p class="muted" style="font-size:.88rem;line-height:1.4;margin:4px 0 0">You can also scan it with your phone's normal camera app. It opens this page and connects on its own.</p>
+  <a class="back" href="/">Back to home</a>
+</section>
+
+<!-- CONTROLLER -->
+<main id="ctl" class="wrap hidden">
+  <header>
+    <div class="conn"><span id="dot" class="dot"></span><span id="fname">Connecting…</span></div>
+    <div class="timerbox"><span id="timer">00:00</span><button id="timerBtn" class="btn">Start</button></div>
+  </header>
+
+  <div class="count"><span id="cur">–</span><span id="tot">/ –</span></div>
+
+  <div class="grid2">
+    <button id="prev" class="btn nav">‹ Back</button>
+    <button id="next" class="btn nav next">Next ›</button>
+  </div>
+
+  <label class="small" for="notes">Notes for this slide</label>
+  <textarea id="notes" rows="4" placeholder="Type your talking points. They are saved on this phone."></textarea>
+
+  <div class="seg">
+    <button class="btn on" data-mode="laser">Laser</button>
+    <button class="btn" data-mode="draw">Draw</button>
+    <button class="btn" data-mode="zoom">Zoom</button>
+  </div>
+  <div id="pad"><div id="hint"></div></div>
+
+  <div id="drawTools" class="tools hidden">
+    <div id="swatches" class="swatches"></div>
+    <div class="grid2" style="margin:0"><button id="undo" class="btn">Undo</button><button id="clear" class="btn">Clear ink</button></div>
+  </div>
+  <div id="zoomTools" class="grid3 hidden">
+    <button id="zout" class="btn">Zoom −</button><button id="zin" class="btn">Zoom +</button><button id="zreset" class="btn">Reset</button>
+  </div>
+
+  <div class="foot">
+    <button id="black" class="btn">Blank screen</button>
+    <button id="leave" class="btn">Disconnect</button>
+  </div>
+</main>
+
+<script src="/vendor/jsqr/jsQR.js"></script>
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/remote.js"></script>
+</body>
+</html>
